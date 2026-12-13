@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Posti auto condominio</title>
-<meta name="claude:search" content="Turni settimanali dei posti auto di un condominio: sei auto ruotano su cinque posti. Si sceglie il proprio nome, si scorrono le settimane e si copia il messaggio per il gruppo. Mostra una piantina dall'alto con le auto nei posti e una tabella del ciclo di sei settimane. Parking rota, turni parcheggio.">
+<meta name="claude:search" content="Turni settimanali dei posti auto di un condominio: sei auto ruotano su cinque posti. Si sceglie il proprio nome, si scorrono le settimane e si copia il riassunto per WhatsApp. Mostra una piantina dall'alto con le auto nei posti e un calendario con una riga per settimana e una colonna per posto. Parking rota, turni parcheggio.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14181f);--ink:light-dark(#171a20,#f1f3f6);--soft:light-dark(#555b66,#b3bac6);--line:light-dark(#d9dce2,#353c48);--blue:light-dark(#0b4ea2,#0a3a78);--tint:light-dark(#e3edfa,#1d3558);--brick:light-dark(#a93c1c,#ff9b78);--sun:#ffd42e}
@@ -27,18 +27,19 @@ button:disabled{opacity:.35;cursor:default}
 svg{display:block;width:100%;border-radius:12px;background:#4b5058}
 svg text{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700}
 @media(min-width:860px){.hero{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto 1fr}.map{grid-row:1/3;grid-column:1}}
-.low{display:grid;gap:36px}@media(min-width:860px){.low{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+.low{display:grid;gap:40px}
 table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:16px}
 th,td{border-bottom:1px solid var(--line);padding:0;height:46px;text-align:center}
-tbody th{text-align:left;font-weight:600}col:first-child{width:24%}
-td{font:600 21px "Barlow Semi Condensed",Barlow,sans-serif}
-thead button{background:none;width:100%;padding:0;font-size:14px}
+thead th{font-size:15px}col:first-child{width:22%}
+td,tbody button{font:600 18px "Barlow Semi Condensed",Barlow,sans-serif}
+tbody button{background:none;width:100%;padding:0;text-align:left;white-space:nowrap}
+@media(max-width:700px){col:first-child{width:15%}thead th{font-size:14px}td{font-size:14px;line-height:1.15}tbody button{font-size:14px;line-height:1.2}tbody button span{display:block}}
 .on{background:var(--tint)}.no{color:var(--brick)}
-tr.me th{background:var(--sun);color:#171a20;padding-left:6px}
+td.me{background:var(--sun);color:#171a20}
 .note{color:var(--soft);font-size:15px;margin-top:12px}
-.low section>p:not(.note){margin-top:14px}
 #copy{background:var(--blue);color:#fff;width:100%;margin-top:16px}
-#msg{white-space:pre-line;border:1px solid var(--line);border-radius:8px;padding:14px;user-select:text}
+#msg{border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px;user-select:text;display:grid;gap:18px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+#msg div{white-space:pre-line}
 </style></head><body>
 <main>
 <div class="band top"><div class="in hero">
@@ -46,28 +47,42 @@ tr.me th{background:var(--sun);color:#171a20;padding-left:6px}
   <div class="week"><button id="prev" aria-label="Settimana precedente">‹</button><div aria-live="polite"><div class="big" id="range"></div><small id="when"></small></div><button id="next" aria-label="Settimana successiva">›</button></div></div>
  <div class="map"><svg id="map" viewBox="0 0 1230 710" role="img" aria-labelledby="mt"><title id="mt">Piantina dei posti auto</title></svg></div>
  <div class="side">
-  <div id="out"><p>Senza posto questa settimana</p><div class="big" id="outn"></div></div>
+  <div id="out"><p>Fuori questa settimana</p><div class="big" id="outn"></div></div>
   <div><p>Chi sei?</p><div id="names"></div></div>
   <p id="mine" aria-live="polite"></p></div>
 </div></div>
 <div class="band"><div class="in low">
- <section><h2>Il ciclo di sei settimane</h2><div id="tab"></div><p class="note">Il trattino indica la settimana senza posto. Tocca una data per vederla sulla piantina.</p></section>
- <section><h2>Messaggio per il gruppo</h2><p id="msg"></p><button id="copy">Copia messaggio</button>
- <p class="note">Si cambia ogni lunedì: dal posto 1 al 2, poi 3, 4 e 5, poi una settimana senza posto e si riparte dall'1. In sei settimane ognuno usa ogni posto una volta e resta fuori una volta.</p></section>
+ <section><h2>Calendario</h2><div id="tab"></div><p class="note">Si cambia ogni lunedì. Tocca una settimana per vederla sulla piantina e nel riassunto.</p></section>
+ <section><h2>Riassunto della settimana</h2><div id="msg"></div><button id="copy">Copia per WhatsApp</button></section>
 </div></div>
 </main>
 <script>{
 // Per cambiare nomi, ordine o data di partenza (un lunedì) basta modificare queste due righe.
 const P=['Simone','Genci','Kastriot','Lucia','Pardini 1','Pardini 2'];
-const START=Date.UTC(2026,11,14);
+const START=Date.UTC(2026,11,7);
 const DAY=864e5,$=i=>document.getElementById(i);
-const spot=(p,w)=>(p+w)%6;                    // 0-4 = posto 1-5, 5 = senza posto
+const spot=(p,w)=>(p+w)%6;                    // 0-4 = posto 1-5, 5 = fuori
 const who=(s,w)=>P[(((s-w)%6)+6)%6];
 const thisWeek=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY/7)};
 const fmt=(t,o)=>new Intl.DateTimeFormat('it-IT',{timeZone:'UTC',...o}).format(t);
 const mon=w=>START+w*7*DAY;
 const long=t=>fmt(t,{day:'numeric',month:'long'});
 const range=w=>{const a=mon(w),b=a+6*DAY,same=fmt(a,{month:'numeric'})===fmt(b,{month:'numeric'});return (same?fmt(a,{day:'numeric'}):long(a))+' – '+long(b)};
+const short=t=>fmt(t,{day:'numeric',month:'short'});
+const cap=t=>short(t).replace(/[a-z]/,c=>c.toUpperCase());
+// testo per WhatsApp: gli asterischi diventano grassetto
+const summary=w=>`🚗 *Parcheggio Condominio*
+📅 Settimana: *${cap(mon(w))} – ${cap(mon(w)+6*DAY)} ${fmt(mon(w)+6*DAY,{year:'numeric'})}*
+
+🅿️ *Posti Davanti:*
+${[0,1,2,3].map(i=>`• Posto ${i+1}: *${who(i,w)}*`).join('\n')}
+
+↪️ *Posto 5 · Dietro-Laterale (1):*
+• *${who(4,w)}*
+
+🚫 *Fuori questa settimana:*
+• *${who(5,w)}*`;
+let text='';
 let view=Math.max(0,thisWeek()),me=-1;
 try{me=P.indexOf(localStorage.getItem('posto-nome'))}catch{}
 // posizioni sulla piantina: x, y, rotazione del posto, poi x, y del cartello
@@ -84,25 +99,26 @@ function draw(){
  const now=thisWeek(),d=view-now,out=who(5,view);
  $('range').textContent=range(view);
  $('when').textContent=now<0&&view===0?'Prima settimana di turni':d===0?'Questa settimana':d===1?'Settimana prossima':d===-1?'Settimana scorsa':d>0?`Tra ${d} settimane`:`${-d} settimane fa`;
- document.querySelector('#out p').textContent=d===0?'Senza posto questa settimana':'Senza posto in questi giorni';
  $('outn').textContent=out;$('prev').disabled=view===0;
- $('map').innerHTML=`<title id="mt">${S.map((_,i)=>`Posto ${i+1}: ${who(i,view)}`).join(', ')}. Senza posto: ${out}</title>`+ground+
+ $('map').innerHTML=`<title id="mt">${S.map((_,i)=>`Posto ${i+1}: ${who(i,view)}`).join(', ')}. Fuori: ${out}</title>`+ground+
  S.map(([x,y,r,a,b],i)=>{const n=who(i,view),m=n===P[me];return`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-92" y="-44" width="184" height="88" fill="none" stroke="#fff" stroke-width="6"/>${car(m?'#ffd42e':'#e9edf2')}</g>
  <g transform="translate(${a} ${b})"><rect x="-100" y="-58" width="200" height="116" rx="12" fill="${m?'#ffd42e':'#fff'}"/><path d="M-100 -4v-42a12 12 0 0 1 12-12h176a12 12 0 0 1 12 12v42z" fill="#0b4ea2"/><text y="-15" fill="#fff" font-size="46" text-anchor="middle">${i+1}</text><text y="44" fill="#171a20" font-size="50" text-anchor="middle">${n}</text></g>`}).join('');
  $('names').innerHTML=P.map((n,i)=>`<button id="n${i}" data-i="${i}" aria-pressed="${i===me}">${n}</button>`).join('');
  if(me<0)$('mine').textContent='Tocca il tuo nome per evidenziare la tua auto e vedere i tuoi turni.';
- else{const a=spot(me,view),b=spot(me,view+1),k=view+(5-a),t=s=>s===5?'senza posto':'posto '+(s+1);
-  $('mine').textContent=`${P[me]}: ${t(a)}. Da lunedì ${long(mon(view+1))}: ${t(b)}.`+(a<4?` Settimana senza posto: ${range(k)}.`:'')}
- const c=Math.floor(view/6)*6,W=[0,1,2,3,4,5].map(i=>c+i);
- $('tab').innerHTML=`<table><colgroup><col></colgroup><thead><tr><th scope="col"></th>${W.map(w=>`<th scope="col" class="${w===view?'on':''}"><button data-w="${w}" aria-label="Settimana dal ${long(mon(w))}">${fmt(mon(w),{day:'numeric',month:'numeric'})}</button></th>`).join('')}</tr></thead><tbody>${P.map((n,p)=>`<tr class="${p===me?'me':''}"><th scope="row">${n}</th>${W.map(w=>{const s=spot(p,w);return`<td class="${w===view?'on ':''}${s===5?'no':''}"${s===5?' aria-label="senza posto"':''}>${s===5?'–':s+1}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
- $('msg').textContent=`Posti auto ${range(view)}\n`+S.map((_,i)=>`${i+1}: ${who(i,view)}`).join('\n')+`\nSenza posto: ${out}`;
- $('copy').textContent='Copia messaggio';
+ else{const a=spot(me,view),b=spot(me,view+1),k=view+(5-a),t=s=>s===5?'fuori':'posto '+(s+1);
+  $('mine').textContent=`${P[me]}: ${t(a)}. Da lunedì ${long(mon(view+1))}: ${t(b)}.`+(a<4?` Settimana fuori: ${range(k)}.`:'')}
+ let c=Math.max(0,now);if(view<c)c=view;if(view>c+7)c=view-7;
+ const W=[0,1,2,3,4,5,6,7].map(i=>c+i);
+ $('tab').innerHTML=`<table><colgroup><col></colgroup><thead><tr><th scope="col" style="text-align:left">Dal – al</th>${[1,2,3,4,5].map(i=>`<th scope="col" aria-label="Posto ${i}">${i}</th>`).join('')}<th scope="col" class="no">Fuori</th></tr></thead><tbody>${W.map(w=>`<tr class="${w===view?'on':''}"><th scope="row"><button data-w="${w}"${w===view?' aria-current="true"':''}><span>${short(mon(w))} –</span> <span>${short(mon(w)+6*DAY)}</span></button></th>${[0,1,2,3,4,5].map(i=>{const n=who(i,w);return`<td class="${n===P[me]?'me':i===5?'no':''}">${n}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+ text=summary(view);
+ $('msg').innerHTML=text.split('\n\n').map(b=>`<div>${b.replace(/\*(.+?)\*/g,'<b>$1</b>')}</div>`).join('');
+ $('copy').textContent='Copia per WhatsApp';
 }
 $('prev').onclick=()=>{view=Math.max(0,view-1);draw()};
 $('next').onclick=()=>{view++;draw()};
 $('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;me=me===i?-1:i;try{me<0?localStorage.removeItem('posto-nome'):localStorage.setItem('posto-nome',P[me])}catch{}draw();$('n'+i).focus()};
 $('tab').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=+b.dataset.w;draw();$('tab').querySelector(`[data-w="${view}"]`).focus()};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Copiato'}catch{getSelection().selectAllChildren($('msg'));$('copy').textContent='Testo selezionato: copialo a mano'}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text);$('copy').textContent='Copiato'}catch{getSelection().selectAllChildren($('msg'));$('copy').textContent='Testo selezionato: copialo a mano'}};
 // se la pagina resta aperta, passa da sola alla nuova settimana
 let seen=thisWeek();
 document.addEventListener('visibilitychange',()=>{const n=thisWeek();if(!document.hidden&&n!==seen){seen=n;view=Math.max(0,n);draw()}});
