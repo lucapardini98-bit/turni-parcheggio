@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Posti auto condominio</title>
-<meta name="claude:search" content="Turni settimanali dei posti auto di un condominio: sei auto ruotano su cinque posti. Si sceglie il proprio nome, si scorrono le settimane e si copia il riassunto per WhatsApp. Mostra una piantina dall'alto con le auto nei posti e un calendario con una riga per settimana e una colonna per posto. Parking rota, turni parcheggio.">
+<meta name="claude:search" content="Turni settimanali dei posti auto di un condominio: sei auto ruotano su cinque posti. Si sceglie il proprio nome, si scorrono le settimane si copia il riassunto per WhatsApp e si scarica il calendario in PDF da stampare. Mostra una piantina dall'alto con le auto nei posti e un calendario con una riga per settimana e una colonna per posto. Parking rota, turni parcheggio.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14181f);--ink:light-dark(#171a20,#f1f3f6);--soft:light-dark(#555b66,#b3bac6);--line:light-dark(#d9dce2,#353c48);--blue:light-dark(#0b4ea2,#0a3a78);--tint:light-dark(#e3edfa,#1d3558);--brick:light-dark(#a93c1c,#ff9b78);--sun:#ffd42e}
@@ -37,7 +37,7 @@ tbody button{background:none;width:100%;padding:0;text-align:left;white-space:no
 .on{background:var(--tint)}.no{color:var(--brick)}
 td.me{background:var(--sun);color:#171a20}
 .note{color:var(--soft);font-size:15px;margin-top:12px}
-#copy{background:var(--blue);color:#fff;width:100%;margin-top:16px}
+#copy,#pdf{background:var(--blue);color:#fff;width:100%;margin-top:16px}
 #msg{border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px;user-select:text;display:grid;gap:18px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 #msg div{white-space:pre-line}
 </style></head><body>
@@ -54,6 +54,7 @@ td.me{background:var(--sun);color:#171a20}
 <div class="band"><div class="in low">
  <section><h2>Calendario</h2><div id="tab"></div><p class="note">Si cambia ogni lunedì. Tocca una settimana per vederla sulla piantina e nel riassunto.</p></section>
  <section><h2>Riassunto della settimana</h2><div id="msg"></div><button id="copy">Copia per WhatsApp</button></section>
+ <section><h2>Da appendere in bacheca</h2><p class="note">Il calendario delle prossime 12 settimane su un foglio A4 orizzontale.</p><button id="pdf">Scarica il PDF</button></section>
 </div></div>
 </main>
 <script>{
@@ -119,6 +120,32 @@ $('next').onclick=()=>{view++;draw()};
 $('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;me=me===i?-1:i;try{me<0?localStorage.removeItem('posto-nome'):localStorage.setItem('posto-nome',P[me])}catch{}draw();$('n'+i).focus()};
 $('tab').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=+b.dataset.w;draw();$('tab').querySelector(`[data-w="${view}"]`).focus()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text);$('copy').textContent='Copiato'}catch{getSelection().selectAllChildren($('msg'));$('copy').textContent='Testo selezionato: copialo a mano'}};
+// PDF del calendario: un foglio A4 orizzontale, 12 settimane da quella in corso
+const ctx=document.createElement('canvas').getContext('2d');ctx.font='bold 100px Helvetica,Arial,sans-serif';
+function makePdf(){
+ const c=Math.max(0,thisWeek()),N=12,X=36,Y=104,H=32,C0=158,CW=102,o=[];   // misure in punti, y dall'alto
+ const box=(x,y,w,h,f)=>o.push(`${f} rg ${x} ${595-y-h} ${w} ${h} re f`);
+ const txt=(t,x,y,z,f,mid)=>{if(mid)x-=ctx.measureText(t).width*z/200;o.push(`BT ${f} rg /F1 ${z} Tf ${x.toFixed(1)} ${595-y} Td (${t.replace(/–/g,'\x96').replace(/[\\()]/g,'\\$&')}) Tj ET`)};
+ const K='0.09 0.1 0.13',BL='0.04 0.31 0.64',W='1 1 1',R='0.66 0.24 0.11',full=t=>fmt(t,{day:'numeric',month:'long',year:'numeric'});
+ txt('Parcheggio Condominio',X,56,30,K);
+ txt(`Turni dal ${full(mon(c))} al ${full(mon(c+N)-DAY)}`,X,82,15,K);
+ box(X,Y,770,H,BL);txt('Settimana',X+10,Y+22,14,W);
+ ['Posto 1','Posto 2','Posto 3','Posto 4','Posto 5','Fuori'].forEach((t,i)=>txt(t,X+C0+CW*(i+.5),Y+22,14,W,1));
+ for(let r=0;r<N;r++){const y=Y+H*(r+1),w=c+r;
+  if(r%2)box(X,y,770,H,'0.93 0.95 0.98');
+  box(X+C0+CW*5,y,CW,H,r%2?'0.97 0.87 0.83':'0.99 0.92 0.89');
+  txt(`${short(mon(w))} – ${short(mon(w)+6*DAY)}`,X+10,y+22,14,K);
+  for(let i=0;i<6;i++)txt(who(i,w),X+C0+CW*(i+.5),y+22,15,i===5?R:K,1)}
+ o.push(`0.6 0.65 0.72 RG 0.7 w`);
+ for(let r=0;r<=N+1;r++)o.push(`${X} ${595-Y-H*r} m ${X+770} ${595-Y-H*r} l S`);
+ [0,C0,...[1,2,3,4,5].map(i=>C0+CW*i),770].forEach(x=>o.push(`${X+x} ${595-Y} m ${X+x} ${595-Y-H*(N+1)} l S`));
+ txt('Posti 1-4: davanti. Posto 5: dietro-laterale. Si cambia ogni lunedì.',X,Y+H*(N+1)+24,12,K);
+ const S2=o.join('\n'),obj=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>','<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 595]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>',`<</Length ${S2.length}>>\nstream\n${S2}\nendstream`,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'];
+ let d='%PDF-1.4\n';const at=obj.map((b,i)=>{const p=d.length;d+=`${i+1} 0 obj\n${b}\nendobj\n`;return p}),x=d.length;
+ d+=`xref\n0 6\n0000000000 65535 f \n${at.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+ return new Blob([Uint8Array.from(d,h=>h.charCodeAt(0))],{type:'application/pdf'});
+}
+$('pdf').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(makePdf());a.href=u;a.download='calendario-parcheggio.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
 // se la pagina resta aperta, passa da sola alla nuova settimana
 let seen=thisWeek();
 document.addEventListener('visibilitychange',()=>{const n=thisWeek();if(!document.hidden&&n!==seen){seen=n;view=Math.max(0,n);draw()}});
